@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Work-Related Burnout Questionnaire</title>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f4f6f9;color:#1d1d1f;font-size:18px;line-height:1.5}
+main{max-width:560px;margin:0 auto;padding:24px 18px}
+.card{background:#fff;border-radius:14px;padding:22px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+h1{font-size:1.4em;margin:0 0 .6em;color:#1B3A6B}
+.q{font-weight:600;font-size:1.1em;margin:.4em 0 1em}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:inherit;padding:14px 16px;margin:8px 0;border:2px solid #d9dce1;border-radius:10px;background:#fff;cursor:pointer}
+.opt.on{border-color:#1B3A6B;background:#eef2f8}
+.main{display:block;width:100%;font:inherit;font-weight:700;padding:14px;border:0;border-radius:10px;background:#1B3A6B;color:#fff;margin-top:16px;cursor:pointer}
+.back{background:none;border:0;font:inherit;color:#5f6368;margin-top:10px;padding:6px 0;cursor:pointer}
+.bar{height:6px;background:#e3e6eb;border-radius:3px;margin-bottom:16px}
+.bar div{height:100%;background:#1B3A6B;border-radius:3px;width:0}
+small{color:#5f6368}
+[hidden]{display:none!important}
+</style>
+</head>
+<body><main>
+<section id="start" class="card">
+<h1>Work-Related Burnout Questionnaire</h1>
+<p>This short questionnaire asks how you feel about your work. It has 7 questions and takes about 2 minutes. There are no right or wrong answers.</p>
+<p>It is anonymous: we do not ask for your name, student ID, email or phone number. Only your answers, the time and a random ID are saved. The data is used only for a class exercise (HRM674, NSYSU).</p>
+<p><small>Source: Work-Related Burnout scale of the Copenhagen Burnout Inventory. Kristensen, T. S., Borritz, M., Villadsen, E., &amp; Christensen, K. B. (2005). The Copenhagen Burnout Inventory: A new tool for the assessment of burnout. <i>Work &amp; Stress, 19</i>(3), 192–207.</small></p>
+<button class="main" id="go">I agree, start</button>
+</section>
+
+<section id="quiz" class="card" hidden>
+<div class="bar"><div id="prog"></div></div>
+<small id="count"></small>
+<p class="q" id="qtext"></p>
+<div id="opts"></div>
+<button class="main" id="submit" hidden>Submit my answers</button>
+<button class="back" id="back">← Previous question</button>
+</section>
+
+<section id="sending" class="card" hidden><p>Sending your answers…</p></section>
+<section id="error" class="card" hidden><p>Your answers could not be sent. Please check your connection.</p><button class="main" id="retry">Try again</button></section>
+<section id="end" class="card" hidden><h1>Thank you!</h1><p>Your answers have been recorded. You can close this page.</p></section>
+</main>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxOrKIaiQVrNlzYlLZ1HZpowCjyTftcAVWpniIG__aS7667n3X0fRHMG0qLASR4KbyoMQ/exec";
+const DEG = ["To a very high degree","To a high degree","Somewhat","To a low degree","To a very low degree"];
+const FREQ = ["Always","Often","Sometimes","Seldom","Never/almost never"];
+const ITEMS = [
+  ["Is your work emotionally exhausting?", DEG],
+  ["Do you feel burnt out because of your work?", DEG],
+  ["Does your work frustrate you?", DEG],
+  ["Do you feel worn out at the end of the working day?", FREQ],
+  ["Are you exhausted in the morning at the thought of another day at work?", FREQ],
+  ["Do you feel that every working hour is tiring for you?", FREQ],
+  ["Do you have enough energy for family and friends during leisure time?", FREQ]
+];
+const ans = new Array(ITEMS.length).fill(0);
+let i = 0;
+const $ = id => document.getElementById(id);
+function show(id){ ["start","quiz","sending","error","end"].forEach(s => $(s).hidden = (s !== id)); }
+function render(){
+  const last = ITEMS.length - 1;
+  $("count").textContent = "Question " + (i + 1) + " of " + ITEMS.length;
+  $("prog").style.width = (i / ITEMS.length * 100) + "%";
+  $("qtext").textContent = ITEMS[i][0];
+  const box = $("opts"); box.innerHTML = "";
+  ITEMS[i][1].forEach((label, k) => {
+    const b = document.createElement("button");
+    b.className = "opt" + (ans[i] === k + 1 ? " on" : "");
+    b.textContent = label;
+    b.onclick = () => { ans[i] = k + 1; if (i < last) i++; render(); };
+    box.appendChild(b);
+  });
+  $("submit").hidden = !(i === last && ans[i] > 0);
+  $("back").hidden = (i === 0);
+}
+async function send(){
+  show("sending");
+  try {
+    await fetch(SCRIPT_URL, {method: "POST", mode: "no-cors",
+      headers: {"Content-Type": "text/plain;charset=utf-8"},
+      body: JSON.stringify({answers: ans})});
+    show("end");
+  } catch (e) { show("error"); }
+}
+$("go").onclick = () => { show("quiz"); render(); };
+$("back").onclick = () => { if (i > 0) { i--; render(); } };
+$("submit").onclick = send;
+$("retry").onclick = send;
+</script>
+</body>
+</html>
