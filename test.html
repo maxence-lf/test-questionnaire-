@@ -1,0 +1,19 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="font-family:system-ui;font-size:18px;padding:20px">
+<button id="b" style="font-size:20px;padding:14px 20px">Send 3 fake submissions</button>
+<p id="out"></p>
+<script>
+const URL_ = "https://script.google.com/macros/s/AKfycbxOrKIaiQVrNlzYlLZ1HZpowCjyTftcAVWpniIG__aS7667n3X0fRHMG0qLASR4KbyoMQ/exec";
+const FAKES = [
+  {answers:[9,2,2,2,2,2,2]},
+  {answers:["=1+1",2,2,2,2,2,2]},
+  {answers:[2,2,2,2,2,2,2], name:"extra field"}
+];
+document.getElementById("b").onclick = async () => {
+  for (const f of FAKES) {
+    await fetch(URL_, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(f)});
+  }
+  document.getElementById("out").textContent = "Sent. Now check the Google Sheet: no new row should appear.";
+};
+</script></body></html>
